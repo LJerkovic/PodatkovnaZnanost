@@ -1,0 +1,13 @@
+# Faza 1 (EDA)
+pandas>=2.2
+numpy>=1.26
+matplotlib>=3.8
+seaborn>=0.13
+scipy>=1.11
+jupyter
+
+# Faze 2-6 (predobrada, modeliranje, evaluacija, interpretacija)
+scikit-learn>=1.4
+imbalanced-learn>=0.12
+xgboost>=2.0
+shap>=0.45
