@@ -26,13 +26,15 @@ Ovaj repozitorij sadrži projekt izrađen u sklopu kolegija Podatkovna znanost, 
 data/        skup podataka
 notebooks/   Jupyter bilježnice po fazama projekta
 src/         pomoćni Python moduli
+  data.py            učitavanje, prijevod naziva, podjela na trening/test
+  preprocessing.py   Pipeline predobrade (imputacija, kodiranje, skaliranje, uklanjanje ekstremnih rezultata)
 results/     slike i tablice s rezultatima
 ```
 
 | Faza | Bilježnica | Status |
 |---|---|---|
 | 1. Definicija problema i EDA | [`notebooks/01_EDA.ipynb`](notebooks/01_EDA.ipynb) | ✅ |
-| 2. Predobrada podataka | `notebooks/02_Preprocessing.ipynb` | ⏳ |
+| 2. Predobrada podataka | [`notebooks/02_Preprocessing.ipynb`](notebooks/02_Preprocessing.ipynb) | ✅ |
 | 3. Inženjerstvo značajki | `notebooks/03_Feature_Engineering.ipynb` | ⏳ |
 | 4. Modeliranje | `notebooks/04_Modeling.ipynb` | ⏳ |
 | 5. Evaluacija | `notebooks/05_Evaluation.ipynb` | ⏳ |
@@ -47,7 +49,7 @@ pip install -r requirements.txt
 jupyter notebook
 ```
 
-Bilježnice se pokreću redom iz mape `notebooks/`. Sve slučajnosti kontrolirane su s `RANDOM_STATE = 42` radi reproducibilnosti.
+Bilježnice se pokreću redom iz mape `notebooks/`. Sve slučajnosti kontrolirane su s `RANDOM_STATE = 42` radi reproducibilnosti. Podjela na trening (80 %) i test (20 %) radi se funkcijom `src.data.split_data()`, pa je ista u svim bilježnicama. Testni skup se ne koristi prije faze 5.
 
 ## Ključni nalazi EDA
 
@@ -56,3 +58,11 @@ Bilježnice se pokreću redom iz mape `notebooks/`. Sve slučajnosti kontroliran
 - Jedan rezultat je 101 (izvan raspona), a 51 visok rezultat (79–101) nije objašnjiv značajkama.
 - Značajke su međusobno nezavisne, a odnosi s ciljnom varijablom linearni i aditivni. Podaci su vrlo vjerojatno sintetički.
 - Uz prag 70 klase su umjereno neuravnotežene (24,6 % pozitivnih).
+
+## Ključni nalazi predobrade
+
+- Ograničen jedan rezultat 101 → 100; imputacija modom; ordinalno kodiranje; standardizacija. Sve je u Pipelineu, pa nema curenja podataka.
+- 41 neobjašnjivo visok rezultat u treningu uzrokuje ~95 % kvadratne pogreške. Njihovo uklanjanje **samo iz trening podataka** smanjuje MAE s 0,49 na 0,45.
+- Strategije imputacije, kodiranja i skaliranja imaju zanemariv utjecaj na linearni model. Kod KNN-a skaliranje bez odabira značajki pogoršava rezultat.
+- Balansiranje klasa (SMOTE, SMOTENC, over/undersampling, težine klasa) ne mijenja ROC-AUC, nego samo pomiče omjer preciznosti i odziva.
+- SMOTE primijenjen prije unakrsne validacije lažno povećava F1 s 0,92 na 0,97 (demonstracija curenja podataka).
