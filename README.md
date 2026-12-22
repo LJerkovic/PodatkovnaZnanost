@@ -28,6 +28,8 @@ notebooks/   Jupyter bilježnice po fazama projekta
 src/         pomoćni Python moduli
   data.py            učitavanje, prijevod naziva, podjela na trening/test
   preprocessing.py   Pipeline predobrade (imputacija, kodiranje, skaliranje, uklanjanje ekstremnih rezultata)
+  features.py        stvaranje novih značajki i odabir stupaca
+  evaluation.py      unakrsna validacija i uparena usporedba modela
 results/     slike i tablice s rezultatima
 ```
 
@@ -35,7 +37,7 @@ results/     slike i tablice s rezultatima
 |---|---|---|
 | 1. Definicija problema i EDA | [`notebooks/01_EDA.ipynb`](notebooks/01_EDA.ipynb) | ✅ |
 | 2. Predobrada podataka | [`notebooks/02_Preprocessing.ipynb`](notebooks/02_Preprocessing.ipynb) | ✅ |
-| 3. Inženjerstvo značajki | `notebooks/03_Feature_Engineering.ipynb` | ⏳ |
+| 3. Inženjerstvo značajki | [`notebooks/03_Feature_Engineering.ipynb`](notebooks/03_Feature_Engineering.ipynb) | ✅ |
 | 4. Modeliranje | `notebooks/04_Modeling.ipynb` | ⏳ |
 | 5. Evaluacija | `notebooks/05_Evaluation.ipynb` | ⏳ |
 | 6. Interpretacija i zaključak | `notebooks/06_Interpretation.ipynb` | ⏳ |
@@ -66,3 +68,11 @@ Bilježnice se pokreću redom iz mape `notebooks/`. Sve slučajnosti kontroliran
 - Strategije imputacije, kodiranja i skaliranja imaju zanemariv utjecaj na linearni model. Kod KNN-a skaliranje bez odabira značajki pogoršava rezultat.
 - Balansiranje klasa (SMOTE, SMOTENC, over/undersampling, težine klasa) ne mijenja ROC-AUC, nego samo pomiče omjer preciznosti i odziva.
 - SMOTE primijenjen prije unakrsne validacije lažno povećava F1 s 0,92 na 0,97 (demonstracija curenja podataka).
+
+## Ključni nalazi inženjerstva značajki
+
+- Zadržano je **16 od 19 značajki**. `Sati sna`, `Spol` i `Tip škole` ne doprinose nijednom modelu.
+- Ridge je blizu granice zaokruživanja rezultata (MAE 0,28 naspram teorijskih 0,25, bez ekstremnih rezultata), pa mu interakcije, kvadrati, omjeri i indeksi ne pomažu.
+- Složeni indeksi pomažu Random Forestu (MAE 1,06 → 0,88) i KNN-u, ali oba ostaju lošija od Ridgea (0,45).
+- PCA ne pomaže jer su značajke nekorelirane (za 90 % varijance treba 14 od 19 komponenti).
+- Ablacija: najviše doprinose prisutnost i sati učenja; čimbenici vezani uz učenika važniji su od obiteljskih.
